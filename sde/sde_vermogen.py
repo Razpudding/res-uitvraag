@@ -13,9 +13,12 @@ RVO's lists after January 2026 only give the maximum subsidy. This script fills 
   3. anything else: left empty, marked 'onbekend'.
 
 Usage:
-    python sde_vermogen.py --list <SDE-projecten-in-beheer-okt-2026.xlsx> \
-        --jan <SDE-projecten-in-beheer-januari-2026.xlsx> --out <result.xlsx>
-        [--regio "Regio West-Overijssel"] [--opstelling Daksysteem]
+    python sde/sde_vermogen.py --list sde/input/<SDE-projecten-in-beheer-okt-2026.xlsx> \
+        --jan sde/input/<SDE-projecten-in-beheer-januari-2026.xlsx>
+        [--regio "Regio West-Overijssel"] [--opstelling Daksysteem] [--out-dir <folder>]
+
+The result is written to <out-dir>/<name of the --list file> met vermogen.xlsx (overwritten without asking);
+<out-dir> defaults to the output/ folder next to this script.
 """
 
 import argparse
@@ -65,7 +68,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--list", required=True, type=Path, help="newer SDE list without vermogen/productie")
     ap.add_argument("--jan", required=True, type=Path, help="SDE list of January 2026 (with vermogen)")
-    ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--out-dir", default=Path(__file__).resolve().parent / "output", type=Path)
     ap.add_argument("--regio", default="Regio West-Overijssel")
     ap.add_argument("--opstelling", default="Daksysteem")
     args = ap.parse_args()
@@ -97,9 +100,10 @@ def main():
         ws.append([d[h] for h in out_cols] + list(vals))
     ws.freeze_panes = "A2"
     ws.auto_filter.ref = ws.dimensions
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    wb.save(args.out)
-    print(f"{len(rows)} projects ({args.regio}, {args.opstelling}) written to {args.out}")
+    out = args.out_dir / f"{args.list.stem} met vermogen.xlsx"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    wb.save(out)
+    print(f"{len(rows)} projects ({args.regio}, {args.opstelling}) written to {out}")
     for k, n in sorted(counts.items(), key=lambda x: -x[1]):
         print(f"  {n:>5}  {k}")
 

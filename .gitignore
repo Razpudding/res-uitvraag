@@ -8,6 +8,10 @@ returned/*
 !input/.gitkeep
 !output/.gitkeep
 !returned/.gitkeep
+sde/input/*
+sde/output/*
+!sde/input/.gitkeep
+!sde/output/.gitkeep
 
 # Spreadsheet / data artefacts anywhere in the tree
 *.xlsx
